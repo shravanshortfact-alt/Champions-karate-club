@@ -18,20 +18,9 @@ export function saveFileToDisk(buffer: Buffer, originalFilename: string, mimeTyp
     // Read-only filesystem on Vercel / serverless
   }
 
-  // 2. Fallback to /tmp/uploads for Vercel / serverless runtime
-  try {
-    const tmpDir = path.join('/tmp', 'uploads');
-    if (!fs.existsSync(tmpDir)) {
-      fs.mkdirSync(tmpDir, { recursive: true });
-    }
-    const tmpPath = path.join(tmpDir, filename);
-    fs.writeFileSync(tmpPath, buffer);
-    return `/api/upload/file/${filename}`;
-  } catch (e) {
-    console.error("Failed to write upload file to /tmp/uploads:", e);
-  }
-
-  // 3. Last fallback: base64
+  // 2. On serverless (Vercel / Cloudflare) where public/uploads is read-only,
+  // do NOT store in ephemeral /tmp (files vanish when the container recycles).
+  // Return a persistent base64 data URI instead.
   return `data:${mimeType};base64,${buffer.toString('base64')}`;
 }
 

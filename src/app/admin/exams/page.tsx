@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { openImageInNewTab } from '@/utils/openImageUrl';
 
 
 
@@ -127,7 +128,7 @@ export default function AdminExams() {
                 <td data-label="UTR / Proof" style={{ padding: '1rem' }}>
                   <div style={{ fontSize: '0.85rem' }}>{exam.transactionId}</div>
                   {exam.paymentScreenshot && (
-                    <a href={exam.paymentScreenshot} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontSize: '0.85rem', textDecoration: 'underline' }}>View Screenshot</a>
+                    <button type="button" onClick={() => openImageInNewTab(exam.paymentScreenshot)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--primary)', fontSize: '0.85rem', textDecoration: 'underline' }}>View Screenshot</button>
                   )}
                 </td>
                 <td data-label="Action" style={{ padding: '1rem' }}>

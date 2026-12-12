@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import UPIPaymentBlock from '@/components/UPIPaymentBlock';
+import { compressImageFile } from '@/utils/compressImage';
 
 
 export default function BeltExamForm() {
@@ -120,14 +121,17 @@ export default function BeltExamForm() {
   const handleScreenshotUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setIsUploading(true);
-      const file = e.target.files[0];
+      const rawFile = e.target.files[0];
+      const file = await compressImageFile(rawFile);
       const uploadData = new FormData();
       uploadData.append('file', file);
       try {
         const res = await fetch('/api/upload', { method: 'POST', body: uploadData });
         const data: any = await res.json();
         if (data.url) {
-          setFormData({ ...formData, paymentScreenshot: data.url });
+          setFormData(prev => ({ ...prev, paymentScreenshot: data.url }));
+        } else {
+          alert("Failed to upload screenshot.");
         }
       } catch (error) {
         console.error("Upload failed", error);
@@ -141,14 +145,17 @@ export default function BeltExamForm() {
   const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setIsUploading(true);
-      const file = e.target.files[0];
+      const rawFile = e.target.files[0];
+      const file = await compressImageFile(rawFile, 600, 0.75);
       const uploadData = new FormData();
       uploadData.append('file', file);
       try {
         const res = await fetch('/api/upload', { method: 'POST', body: uploadData });
         const data: any = await res.json();
         if (data.url) {
-          setFormData({ ...formData, profilePhotoUrl: data.url });
+          setFormData(prev => ({ ...prev, profilePhotoUrl: data.url }));
+        } else {
+          alert("Failed to upload profile photo.");
         }
       } catch (error) {
         console.error("Upload failed", error);

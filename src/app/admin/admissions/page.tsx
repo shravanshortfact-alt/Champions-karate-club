@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import BeltSelector, { BELT_NAMES } from '@/components/BeltSelector';
+import { openImageInNewTab } from '@/utils/openImageUrl';
 
 
 export default function AdminAdmissions() {
@@ -207,7 +208,7 @@ export default function AdminAdmissions() {
                 <td data-label="UTR / Proof" style={{ padding: '1rem' }}>
                   <div style={{ fontSize: '0.85rem' }}>{admission.transactionId}</div>
                   {admission.paymentScreenshot && (
-                    <a href={admission.paymentScreenshot} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontSize: '0.85rem', textDecoration: 'underline' }}>View Screenshot</a>
+                    <button type="button" onClick={() => openImageInNewTab(admission.paymentScreenshot)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--primary)', fontSize: '0.85rem', textDecoration: 'underline' }}>View Screenshot</button>
                   )}
                 </td>
                 <td data-label="Action" style={{ padding: '1rem' }}>
