@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const SESSION_TOKEN = 'karateking_admin_auth_2026';
+
 export function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
-  // Handle common mistyped / nested admin URLs
+  // ── Redirect helpers for mistyped /register/.../admin URLs ─────────────────
   if (pathname === '/register/admission/admin' || pathname.startsWith('/register/admission/admin/')) {
     return NextResponse.redirect(new URL('/admin/admissions', req.url));
   }
@@ -23,35 +25,29 @@ export function middleware(req: NextRequest) {
   if (pathname === '/register/seminar/admin' || pathname.startsWith('/register/seminar/admin/')) {
     return NextResponse.redirect(new URL('/admin/seminars', req.url));
   }
-  if (pathname === '/register/admin' || (pathname.endsWith('/admin') && pathname !== '/admin')) {
+  if (pathname === '/register/admin') {
     return NextResponse.redirect(new URL('/admin', req.url));
   }
 
-  // Only protect /admin routes
+  // ── Admin authentication (cookie-based — NO Basic Auth prompt) ─────────────
   if (pathname.startsWith('/admin')) {
-    const basicAuth = req.headers.get('authorization');
-
-    if (basicAuth) {
-      const authValue = basicAuth.split(' ')[1];
-      const [user, pwd] = atob(authValue).split(':');
-
-      // Check credentials against the requested ones
-      if (user === 'admin' && pwd === 'karateadmin123') {
-        return NextResponse.next();
-      }
+    // Always allow the login page and its API to pass through
+    if (pathname === '/admin/login' || pathname.startsWith('/api/admin/auth')) {
+      return NextResponse.next();
     }
 
-    // Prompt for Basic Auth
-    return new NextResponse('Auth required', {
-      status: 401,
-      headers: {
-        'WWW-Authenticate': 'Basic realm="Admin Panel Login"',
-      },
-    });
+    const authCookie = req.cookies.get('admin_auth');
+    if (authCookie?.value !== SESSION_TOKEN) {
+      // Redirect to custom login page instead of sending WWW-Authenticate header
+      const loginUrl = new URL('/admin/login', req.url);
+      loginUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
   }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/register/:path*'],
+  matcher: ['/admin/:path*', '/register/:path*', '/api/admin/auth'],
 };

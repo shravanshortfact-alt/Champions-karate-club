@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Home,
   GraduationCap,
@@ -18,7 +18,8 @@ import {
   MapPin,
   UserCog,
   Archive,
-  Settings
+  Settings,
+  LogOut
 } from 'lucide-react';
 
 interface NavItem {
@@ -47,6 +48,19 @@ const NAV_ITEMS: NavItem[] = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' })
+      });
+    } catch (e) {}
+    router.push('/admin/login');
+    router.refresh();
+  };
 
   return (
     <aside
@@ -142,6 +156,37 @@ export default function AdminSidebar() {
           );
         })}
       </nav>
+
+      {/* Logout Button */}
+      <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+        <button
+          onClick={handleLogout}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.85rem',
+            padding: '0.65rem 0.95rem',
+            borderRadius: '9px',
+            width: '100%',
+            background: 'rgba(239, 68, 68, 0.08)',
+            border: '1px solid rgba(239, 68, 68, 0.2)',
+            color: '#ef4444',
+            fontSize: '0.92rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+            transition: 'all 0.18s ease'
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.18)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
+          }}
+        >
+          <LogOut size={19} style={{ flexShrink: 0 }} />
+          <span>Logout</span>
+        </button>
+      </div>
     </aside>
   );
 }
