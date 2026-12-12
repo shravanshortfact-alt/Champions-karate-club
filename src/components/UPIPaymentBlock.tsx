@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 
 interface UPIPaymentBlockProps {
   amount: string | number;
@@ -12,14 +13,14 @@ interface UPIPaymentBlockProps {
 
 export default function UPIPaymentBlock({
   amount,
-  qrCodeUrl = '/qr-700-card.png',
+  qrCodeUrl = '/qr-upi.jpg',
   upiId = 'shendredipak518-1@okhdfcbank',
   payeeName = 'Dipak Shendre',
   purpose = 'Karate Academy Fee'
 }: UPIPaymentBlockProps) {
   const [copied, setCopied] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
-  const [qrError, setQrError] = useState(false);
+  const [qrFallbackStage, setQrFallbackStage] = useState<'primary' | 'default' | 'svg'>('primary');
 
   useEffect(() => {
     // Detect iOS Safari — intent:// URIs crash Safari
@@ -88,7 +89,17 @@ export default function UPIPaymentBlock({
     window.location.href = upiIntentUri;
   };
 
-  const effectiveQrUrl = qrError ? '/qr-700-card.png' : (qrCodeUrl || '/qr-700-card.png');
+  const isBrokenEphemeralUrl = !qrCodeUrl || qrCodeUrl === '/qr.png' || qrCodeUrl.startsWith('/api/upload/file/');
+  const primaryQrUrl = isBrokenEphemeralUrl ? '/qr-upi.jpg' : qrCodeUrl;
+  const currentQrSrc = qrFallbackStage === 'primary' ? primaryQrUrl : '/qr-upi.jpg';
+
+  const handleQrError = () => {
+    if (qrFallbackStage === 'primary' && primaryQrUrl !== '/qr-upi.jpg') {
+      setQrFallbackStage('default');
+    } else {
+      setQrFallbackStage('svg');
+    }
+  };
 
   return (
     <div style={{
@@ -273,33 +284,16 @@ export default function UPIPaymentBlock({
           padding: '0.5rem',
           boxShadow: '0 8px 25px rgba(220, 38, 38, 0.25)'
         }}>
-          {!qrError ? (
+          {qrFallbackStage !== 'svg' ? (
             <img
-              src={effectiveQrUrl}
+              src={currentQrSrc}
               alt="Payment QR Code"
               style={{ width: '230px', height: 'auto', display: 'block', borderRadius: '6px' }}
-              onError={() => setQrError(true)}
-              crossOrigin="anonymous"
+              onError={handleQrError}
             />
           ) : (
-            <div style={{
-              width: '230px',
-              height: '230px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#f9fafb',
-              borderRadius: '6px',
-              gap: '0.5rem'
-            }}>
-              <span style={{ fontSize: '2rem' }}>📵</span>
-              <p style={{ color: '#374151', fontSize: '0.8rem', textAlign: 'center', margin: 0, padding: '0 1rem' }}>
-                QR unavailable — use UPI ID above to pay
-              </p>
-              <span style={{ color: '#15803d', fontSize: '0.75rem', fontWeight: 'bold', fontFamily: 'monospace', padding: '0 0.5rem', textAlign: 'center' }}>
-                {upiId}
-              </span>
+            <div style={{ padding: '0.5rem', background: 'white' }}>
+              <QRCodeSVG value={upiIntentUri} size={220} />
             </div>
           )}
         </div>
