@@ -251,23 +251,41 @@ export default function AdmissionForm() {
             </div>
 
             <div className="form-group">
-              <label>Age</label>
+              <label>Date of Birth</label>
               <input 
-                type="number" 
-                placeholder="Enter Age" 
-                min="3"
-                value={formData.age}
-                onChange={(e) => setFormData({...formData, age: e.target.value})}
+                type="date" 
+                value={formData.dob}
+                max={new Date().toISOString().split('T')[0]}
+                onChange={(e) => {
+                  const dobVal = e.target.value;
+                  let calculatedAge = '';
+                  if (dobVal) {
+                    const birthDate = new Date(dobVal);
+                    const today = new Date();
+                    let ageNum = today.getFullYear() - birthDate.getFullYear();
+                    const monthDiff = today.getMonth() - birthDate.getMonth();
+                    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                      ageNum--;
+                    }
+                    if (!isNaN(ageNum) && ageNum >= 0) {
+                      calculatedAge = String(ageNum);
+                    }
+                  }
+                  setFormData({...formData, dob: dobVal, age: calculatedAge});
+                }}
                 required 
               />
             </div>
 
             <div className="form-group">
-              <label>Date of Birth</label>
+              <label>Age</label>
               <input 
-                type="date" 
-                value={formData.dob}
-                onChange={(e) => setFormData({...formData, dob: e.target.value})}
+                type="number" 
+                placeholder="Auto-calculated from DOB" 
+                min="3"
+                value={formData.age}
+                readOnly
+                style={{ color: formData.age ? 'var(--text-main)' : 'var(--text-muted)', cursor: 'not-allowed' }}
                 required 
               />
             </div>
