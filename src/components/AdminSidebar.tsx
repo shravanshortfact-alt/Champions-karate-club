@@ -50,6 +50,10 @@ export default function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
 
+  if (pathname === '/admin/login') {
+    return null;
+  }
+
   const handleLogout = async () => {
     try {
       await fetch('/api/admin/auth', {

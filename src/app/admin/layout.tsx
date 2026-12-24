@@ -1,17 +1,10 @@
 import React from 'react';
-import AdminSidebar from '@/components/AdminSidebar';
+import AdminLayoutWrapper from '@/components/AdminLayoutWrapper';
 
 export default function AdminLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  return (
-    <div className="admin-layout">
-      <AdminSidebar />
-      <main className="admin-main">
-        {children}
-      </main>
-    </div>
-  );
+  return <AdminLayoutWrapper>{children}</AdminLayoutWrapper>;
 }
