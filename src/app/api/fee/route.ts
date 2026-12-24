@@ -17,10 +17,19 @@ export async function GET(request: Request) {
   // Forward to Cloudflare Worker if running on Vercel without direct D1
   if (!d1 && process.env.NODE_ENV === 'production') {
     try {
-      const res = await fetch(`${WORKER_FEE_URL}?${searchParams.toString()}`, {
-        cache: 'no-store'
-      });
-      const data = await res.json();
+      const [res, settings] = await Promise.all([
+        fetch(`${WORKER_FEE_URL}?${searchParams.toString()}`, { cache: 'no-store' }),
+        getSiteSettings()
+      ]);
+      const data: any = await res.json();
+      const deletedSet = new Set<string>(
+        Array.isArray(settings.deletedFeeKeys) ? settings.deletedFeeKeys : []
+      );
+      if (data && Array.isArray(data.records) && deletedSet.size > 0) {
+        data.records = data.records.filter(
+          (r: any) => !deletedSet.has(`${r.studentId}_${r.month}_${r.year}`)
+        );
+      }
       return NextResponse.json(data, { status: res.status });
     } catch (err: any) {
       console.error("Failed to forward fee query to Cloudflare Worker:", err);

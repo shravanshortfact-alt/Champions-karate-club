@@ -74,6 +74,39 @@ export default function AdminFees() {
     }
   };
 
+  const handleDeleteFee = async (record: any) => {
+    if (!confirm(`Are you sure you want to delete the fee record for ${record.studentName} (${record.month} ${record.year})?`)) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/fee/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: record.studentId,
+          month: record.month,
+          year: record.year
+        })
+      });
+      const result: any = await res.json();
+      if (result.success) {
+        setData((prev: any) => ({
+          ...prev,
+          records: (prev.records || []).filter(
+            (item: any) => !(item.studentId === record.studentId && item.month === record.month && item.year === record.year)
+          )
+        }));
+      } else {
+        alert(result.error || 'Failed to delete fee record.');
+      }
+    } catch (e) {
+      alert('Error deleting fee record.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleWaiveLateFee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!waiveModal) return;
@@ -341,70 +374,89 @@ export default function AdminFees() {
                     </td>
 
                     <td data-label="Actions" style={{ padding: '1rem' }}>
-                      {isAwaiting ? (
-                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <button
-                            className="btn btn-primary"
-                            style={{ padding: '0.45rem 0.8rem', fontSize: '0.8rem', fontWeight: 'bold', background: '#22c55e', borderColor: '#22c55e' }}
-                            disabled={submitting}
-                            onClick={() => handleVerifyFee(r)}
-                          >
-                            ✓ Verify & Send WhatsApp
-                          </button>
+                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                        {isAwaiting ? (
+                          <>
+                            <button
+                              className="btn btn-primary"
+                              style={{ padding: '0.45rem 0.8rem', fontSize: '0.8rem', fontWeight: 'bold', background: '#22c55e', borderColor: '#22c55e' }}
+                              disabled={submitting}
+                              onClick={() => handleVerifyFee(r)}
+                            >
+                              ✓ Verify & Send WhatsApp
+                            </button>
 
-                          <button
-                            className="btn btn-outline"
-                            style={{ padding: '0.45rem 0.65rem', fontSize: '0.75rem' }}
-                            disabled={submitting}
-                            onClick={() => setManualPayModal(r)}
-                          >
-                            Mark Paid
-                          </button>
-                        </div>
-                      ) : !isPaid ? (
-                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                          <button
-                            className="btn btn-primary"
-                            style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
-                            onClick={() => setManualPayModal(r)}
-                          >
-                            Mark Paid Manually
-                          </button>
-
-                          {isOverdue && !r.lateFeeWaived && (
                             <button
                               className="btn btn-outline"
-                              style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderColor: '#60a5fa', color: '#60a5fa' }}
-                              onClick={() => setWaiveModal(r)}
+                              style={{ padding: '0.45rem 0.65rem', fontSize: '0.75rem' }}
+                              disabled={submitting}
+                              onClick={() => setManualPayModal(r)}
                             >
-                              Waive Late Fee
+                              Mark Paid
                             </button>
-                          )}
-                        </div>
-                      ) : (
-                        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                          <span style={{ color: '#4ade80', fontSize: '0.85rem', fontWeight: 'bold' }}>
-                            ✓ Paid
-                          </span>
-                          <button
-                            type="button"
-                            className="btn btn-outline"
-                            style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', borderColor: '#22c55e', color: '#4ade80' }}
-                            onClick={() => {
-                              const rawPhone = String(r.whatsappNumber || '').replace(/[^0-9]/g, '');
-                              const phone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
-                              const msg = `🥋 *Champions Karate Club — Fee Payment Receipt*\n\nDear Parent / Student,\nYour monthly fee payment is confirmed *PAID*! ✅\n\n👤 *Student Name:* ${r.studentName}\n🆔 *Reg No:* ${r.registrationNumber || 'N/A'}\n📅 *Month / Year:* ${r.month} ${r.year}\n💰 *Amount:* ₹${r.totalAmount}\n🔢 *UTR No:* ${r.utr || 'Direct UPI'}\n\nThank you for training with Champions Karate Club! 🔥🥋`;
-                              if (phone) {
-                                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-                              } else {
-                                alert("No phone number found for this student.");
-                              }
-                            }}
-                          >
-                            📲 Send WhatsApp
-                          </button>
-                        </div>
-                      )}
+                          </>
+                        ) : !isPaid ? (
+                          <>
+                            <button
+                              className="btn btn-primary"
+                              style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
+                              onClick={() => setManualPayModal(r)}
+                            >
+                              Mark Paid Manually
+                            </button>
+
+                            {isOverdue && !r.lateFeeWaived && (
+                              <button
+                                className="btn btn-outline"
+                                style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderColor: '#60a5fa', color: '#60a5fa' }}
+                                onClick={() => setWaiveModal(r)}
+                              >
+                                Waive Late Fee
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <span style={{ color: '#4ade80', fontSize: '0.85rem', fontWeight: 'bold' }}>
+                              ✓ Paid
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-outline"
+                              style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', borderColor: '#22c55e', color: '#4ade80' }}
+                              onClick={() => {
+                                const rawPhone = String(r.whatsappNumber || '').replace(/[^0-9]/g, '');
+                                const phone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+                                const msg = `🥋 *Champions Karate Club — Fee Payment Receipt*\n\nDear Parent / Student,\nYour monthly fee payment is confirmed *PAID*! ✅\n\n👤 *Student Name:* ${r.studentName}\n🆔 *Reg No:* ${r.registrationNumber || 'N/A'}\n📅 *Month / Year:* ${r.month} ${r.year}\n💰 *Amount:* ₹${r.totalAmount}\n🔢 *UTR No:* ${r.utr || 'Direct UPI'}\n\nThank you for training with Champions Karate Club! 🔥🥋`;
+                                if (phone) {
+                                  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+                                } else {
+                                  alert("No phone number found for this student.");
+                                }
+                              }}
+                            >
+                              📲 Send WhatsApp
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleDeleteFee(r)}
+                          style={{
+                            padding: '0.35rem 0.65rem',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            borderRadius: '6px',
+                            background: 'rgba(239, 68, 68, 0.12)',
+                            border: '1px solid rgba(239, 68, 68, 0.45)',
+                            color: '#ef4444',
+                            cursor: submitting ? 'not-allowed' : 'pointer'
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
