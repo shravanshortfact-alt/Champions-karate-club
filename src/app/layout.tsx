@@ -40,11 +40,6 @@ export default async function RootLayout({
                 document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
                 document.addEventListener('gesturechange', function(e) { e.preventDefault(); });
                 document.addEventListener('gestureend', function(e) { e.preventDefault(); });
-                document.addEventListener('touchmove', function(e) {
-                  if (e.touches && e.touches.length > 1) {
-                    e.preventDefault();
-                  }
-                }, { passive: false });
               }
             `,
           }}

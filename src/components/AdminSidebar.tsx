@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -19,7 +19,9 @@ import {
   UserCog,
   Archive,
   Settings,
-  LogOut
+  LogOut,
+  Menu,
+  X
 } from 'lucide-react';
 
 interface NavItem {
@@ -49,10 +51,15 @@ const NAV_ITEMS: NavItem[] = [
 export default function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   if (pathname === '/admin/login') {
     return null;
   }
+
+  const activeItem = NAV_ITEMS.find((item) =>
+    item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href)
+  );
 
   const handleLogout = async () => {
     try {
@@ -67,129 +74,115 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside
-      className="admin-sidebar"
-      style={{
-        width: '260px',
-        background: '#09090b',
-        borderRight: '1px solid rgba(255, 255, 255, 0.08)',
-        padding: '1.5rem 1rem',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1.25rem',
-        minHeight: '100vh',
-        boxSizing: 'border-box'
-      }}
-    >
-      {/* Title */}
-      <div style={{ padding: '0.25rem 0.5rem 0.75rem 0.5rem', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-        <h2
-          style={{
-            margin: 0,
-            color: '#ef4444',
-            fontWeight: 800,
-            fontSize: '1.55rem',
-            letterSpacing: '-0.5px',
-            textTransform: 'capitalize'
-          }}
+    <aside className="admin-sidebar">
+      {/* Header + Mobile Menu Toggle */}
+      <div className="admin-sidebar-header">
+        <div>
+          <h2
+            style={{
+              margin: 0,
+              color: '#ef4444',
+              fontWeight: 800,
+              fontSize: '1.35rem',
+              letterSpacing: '-0.5px',
+              textTransform: 'capitalize'
+            }}
+          >
+            Admin Panel
+          </h2>
+          {activeItem && (
+            <span className="admin-mobile-current">{activeItem.name}</span>
+          )}
+        </div>
+        <button
+          type="button"
+          className="admin-mobile-toggle"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label="Toggle Admin Menu"
         >
-          Admin Panel
-        </h2>
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          <span>{mobileOpen ? 'Close' : 'Menu'}</span>
+        </button>
       </div>
 
       {/* Nav List */}
-      <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.href === '/admin' 
-            ? pathname === '/admin'
-            : pathname.startsWith(item.href);
+      <div className={`admin-nav-drawer ${mobileOpen ? 'open' : ''}`}>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.href === '/admin'
+              ? pathname === '/admin'
+              : pathname.startsWith(item.href);
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.85rem',
-                padding: '0.65rem 0.95rem',
-                borderRadius: '9px',
-                textDecoration: 'none',
-                fontSize: '0.92rem',
-                fontWeight: isActive ? 600 : 500,
-                color: '#ffffff',
-                background: isActive 
-                  ? 'linear-gradient(90deg, rgba(220, 38, 38, 0.45) 0%, rgba(24, 24, 27, 0.9) 100%)' 
-                  : '#141416',
-                border: isActive 
-                  ? '1px solid rgba(239, 68, 68, 0.5)' 
-                  : '1px solid rgba(255, 255, 255, 0.05)',
-                borderLeft: isActive 
-                  ? '4px solid #ef4444' 
-                  : '1px solid rgba(255, 255, 255, 0.05)',
-                boxShadow: isActive 
-                  ? '0 4px 15px rgba(239, 68, 68, 0.25)' 
-                  : 'none',
-                transition: 'all 0.18s ease'
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)';
-                  e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = '#141416';
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
-                }
-              }}
-            >
-              <Icon
-                size={19}
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
                 style={{
-                  color: '#ef4444',
-                  flexShrink: 0
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.85rem',
+                  padding: '0.65rem 0.95rem',
+                  borderRadius: '9px',
+                  textDecoration: 'none',
+                  fontSize: '0.92rem',
+                  fontWeight: isActive ? 600 : 500,
+                  color: '#ffffff',
+                  background: isActive
+                    ? 'linear-gradient(90deg, rgba(220, 38, 38, 0.45) 0%, rgba(24, 24, 27, 0.9) 100%)'
+                    : '#141416',
+                  border: isActive
+                    ? '1px solid rgba(239, 68, 68, 0.5)'
+                    : '1px solid rgba(255, 255, 255, 0.05)',
+                  borderLeft: isActive
+                    ? '4px solid #ef4444'
+                    : '1px solid rgba(255, 255, 255, 0.05)',
+                  boxShadow: isActive
+                    ? '0 4px 15px rgba(239, 68, 68, 0.25)'
+                    : 'none',
+                  transition: 'all 0.18s ease'
                 }}
-              />
-              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {item.name}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+              >
+                <Icon
+                  size={19}
+                  style={{
+                    color: '#ef4444',
+                    flexShrink: 0
+                  }}
+                />
+                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {item.name}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
 
-      {/* Logout Button */}
-      <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
-        <button
-          onClick={handleLogout}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.85rem',
-            padding: '0.65rem 0.95rem',
-            borderRadius: '9px',
-            width: '100%',
-            background: 'rgba(239, 68, 68, 0.08)',
-            border: '1px solid rgba(239, 68, 68, 0.2)',
-            color: '#ef4444',
-            fontSize: '0.92rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all 0.18s ease'
-          }}
-          onMouseEnter={e => {
-            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.18)';
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
-          }}
-        >
-          <LogOut size={19} style={{ flexShrink: 0 }} />
-          <span>Logout</span>
-        </button>
+        {/* Logout Button */}
+        <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+          <button
+            onClick={handleLogout}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.85rem',
+              padding: '0.65rem 0.95rem',
+              borderRadius: '9px',
+              width: '100%',
+              background: 'rgba(239, 68, 68, 0.08)',
+              border: '1px solid rgba(239, 68, 68, 0.2)',
+              color: '#ef4444',
+              fontSize: '0.92rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease'
+            }}
+          >
+            <LogOut size={19} style={{ flexShrink: 0 }} />
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </aside>
   );
