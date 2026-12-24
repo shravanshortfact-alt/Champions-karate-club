@@ -83,21 +83,27 @@ export default function AdminLoginPage() {
         zIndex: 10
       }}>
         {/* Logo / Badge */}
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <div style={{
-            width: '64px',
-            height: '64px',
-            background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1))',
-            border: '2px solid rgba(239, 68, 68, 0.5)',
-            borderRadius: '16px',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: '2rem',
-            marginBottom: '1rem',
-            boxShadow: '0 8px 25px rgba(239, 68, 68, 0.2)'
+            padding: '0.5rem 1rem',
+            background: 'radial-gradient(circle, rgba(239, 68, 68, 0.14) 0%, transparent 75%)',
+            borderRadius: '16px',
+            marginBottom: '0.75rem'
           }}>
-            🥋
+            <img
+              src="/admin-logo.png"
+              alt="Champions Karate Club Logo"
+              style={{
+                height: '84px',
+                width: 'auto',
+                maxWidth: '240px',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 6px 18px rgba(239, 68, 68, 0.25))'
+              }}
+            />
           </div>
           <h1 style={{
             margin: 0,
