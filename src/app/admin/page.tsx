@@ -31,7 +31,7 @@ export default function AdminDashboard() {
     fetch('/api/registrations')
       .then(res => res.json())
       .then((data: any) => {
-        if (Array.isArray(data)) setRegistrations(data);
+        if (Array.isArray(data)) setRegistrations(data.filter(r => r.status !== 'Deleted'));
       });
   }, []);
 

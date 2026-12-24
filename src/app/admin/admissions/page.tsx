@@ -34,7 +34,7 @@ export default function AdminAdmissions() {
       .then(res => res.json())
       .then((data: any) => {
         if (Array.isArray(data)) {
-          setAdmissions(data.filter(r => r.category === 'Admission'));
+          setAdmissions(data.filter(r => r.category === 'Admission' && r.status !== 'Deleted'));
         }
       });
   }, []);
@@ -111,6 +111,28 @@ export default function AdminAdmissions() {
     } catch (err) {
       console.error(err);
       alert("An error occurred while updating belt");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to delete ${name} (${id})?`)) return;
+    try {
+      setIsUpdating(true);
+      const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
+      const data: any = await res.json();
+      if (data.success) {
+        setAdmissions(prev => prev.filter(a => a.id !== id));
+        if (selectedAdmission && selectedAdmission.id === id) {
+          setSelectedAdmission(null);
+        }
+      } else {
+        alert("Failed to delete admission.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("An error occurred while deleting.");
     } finally {
       setIsUpdating(false);
     }
@@ -212,13 +234,32 @@ export default function AdminAdmissions() {
                   )}
                 </td>
                 <td data-label="Action" style={{ padding: '1rem' }}>
-                  <button 
-                    className={admission.status === 'Verified' ? "btn btn-outline" : "btn btn-primary"} 
-                    style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
-                    onClick={() => openModal(admission)}
-                  >
-                    {admission.status === 'Verified' ? 'View / Edit' : 'Verify'}
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    <button 
+                      className={admission.status === 'Verified' ? "btn btn-outline" : "btn btn-primary"} 
+                      style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
+                      onClick={() => openModal(admission)}
+                    >
+                      {admission.status === 'Verified' ? 'View / Edit' : 'Verify'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      onClick={() => handleDelete(admission.id, admission.name)}
+                      style={{
+                        padding: '0.4rem 0.75rem',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        borderRadius: '6px',
+                        background: 'rgba(239, 68, 68, 0.12)',
+                        border: '1px solid rgba(239, 68, 68, 0.45)',
+                        color: '#ef4444',
+                        cursor: isUpdating ? 'not-allowed' : 'pointer'
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

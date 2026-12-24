@@ -273,3 +273,50 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Failed to update registration" }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> | { id: string } }) {
+  const resolvedParams = await params;
+  const { id } = resolvedParams;
+  const d1 = getD1();
+
+  if (!d1 && process.env.NODE_ENV === 'production') {
+    try {
+      const res = await fetch(`https://karate-club.shravanshortfact.workers.dev/api/registrations/${id}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return NextResponse.json(data, { status: res.status });
+      }
+      // Fallback if Worker doesn't have DELETE handler deployed yet: mark status as Deleted via PATCH
+      const patchRes = await fetch(`https://karate-club.shravanshortfact.workers.dev/api/registrations/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Deleted' })
+      });
+      const patchData = await patchRes.json();
+      return NextResponse.json(patchData, { status: patchRes.status });
+    } catch (err: any) {
+      console.error("Failed to forward DELETE registration to Cloudflare Worker:", err);
+    }
+  }
+
+  if (d1) {
+    try {
+      await d1.prepare("DELETE FROM Registration WHERE id = ?").bind(id).run();
+      return NextResponse.json({ success: true });
+    } catch (error) {
+      console.error("D1 error deleting registration:", error);
+      return NextResponse.json({ error: "Failed to delete registration" }, { status: 500 });
+    }
+  }
+
+  try {
+    const prisma = getPrisma();
+    await prisma.registration.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Error deleting registration:", error);
+    return NextResponse.json({ error: "Failed to delete registration" }, { status: 500 });
+  }
+}
